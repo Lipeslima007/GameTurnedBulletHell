@@ -1,9 +1,12 @@
 package game.window;
 
+import game.character.Bullets;
 import javax.swing.*;
 import java.awt.*;
 import game.character.Keys;
 import java.awt.Graphics2D;
+import java.util.ArrayList;
+import java.util.Random;
 /**
  *
  * @author Lipes
@@ -11,10 +14,17 @@ import java.awt.Graphics2D;
 public class WindowPanel extends JPanel implements Runnable{
     Keys key = new Keys();
     Thread gameThread;
-    
+    Thread spawnerThread;
+    Thread tempoThread;
+   
     int playerX = 100;
     int playerY = 100;
     int playerSp = 5;
+    int survivelTime = 0;
+    
+    ArrayList<Bullets> bullets = new ArrayList<>();
+    Random random = new Random();
+    int bulletSpawnTimer = 0;
     
     public WindowPanel() {
         this.setPreferredSize(new Dimension(400,560));
@@ -26,8 +36,46 @@ public class WindowPanel extends JPanel implements Runnable{
 
     public void starThread(){
         gameThread = new Thread(this);
-        gameThread.start();    
+        gameThread.start();  
+        
+        tempoThread = new Thread(() -> {
+            while (tempoThread != null) {
+                try {
+                    Thread.sleep(1000); 
+                    survivelTime++;
+                } catch (InterruptedException e) {
+                    e.printStackTrace();
+                }
+            }
+        });
+        tempoThread.start();
+        
+        spawnerThread = new Thread(() -> {
+            while (spawnerThread != null) {
+                try {
+                    // Tempo aleatório entre a criação de cada bala (300ms a 800ms)
+                    int sleepTime = random.nextInt(500) + 300; 
+                    Thread.sleep(sleepTime);
+                    
+                    int randomY = random.nextInt(560);
+                    int startX = 400;
+                    int bulletSpeed = 7;
+                    
+                    Bullets novaBala = new Bullets(startX, randomY, bulletSpeed);
+                    
+                    synchronized (bullets) {
+                        bullets.add(novaBala);
+                    }
+                    
+                } catch (InterruptedException e) {
+                    e.printStackTrace();
+                }
+            }
+        });
+        spawnerThread.start();
     }
+      
+
     
     @Override
     public void paintComponent(Graphics g){
@@ -38,6 +86,14 @@ public class WindowPanel extends JPanel implements Runnable{
         hg.setColor(Color.white);
         
         hg.fillRect(playerX, playerY, 50, 50);
+        
+        hg.setColor(Color.green);
+        hg.setFont(new Font("Arial", Font.BOLD, 20));
+        hg.drawString("Tempo: " + survivelTime + "s", 20, 30);
+        
+        for (int i = 0; i < bullets.size(); i++) {
+            bullets.get(i).draw(hg);
+        }
         
         hg.dispose();
     }
@@ -54,6 +110,36 @@ public class WindowPanel extends JPanel implements Runnable{
         }
         if (key.pressD == true) {
            playerX += playerSp;
+           
+           synchronized (bullets) {
+            for (int i = bullets.size() - 1; i >= 0; i--) {
+                Bullets b = bullets.get(i);
+                b.update();
+                
+                if (b.x < -b.size) {
+                    bullets.remove(i);
+                    }
+                }
+            }
+        }
+        
+        
+        if (bulletSpawnTimer >= 20) {
+            int randomY = random.nextInt(560); 
+            int startX = 400; 
+            int bulletSpeed = 7;
+            
+            bullets.add(new Bullets(startX, randomY, bulletSpeed));
+            bulletSpawnTimer = 0;  
+        }
+        
+        for (int i = bullets.size() - 1; i >= 0; i--) {
+            Bullets b = bullets.get(i);
+            b.update();
+            
+            if (b.x < -b.size) {
+                bullets.remove(i);
+            }
         }
     }
     
