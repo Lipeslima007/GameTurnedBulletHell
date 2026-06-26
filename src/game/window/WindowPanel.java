@@ -15,7 +15,6 @@ import java.util.Random;
 public class WindowPanel extends JPanel implements Runnable{
     Keys key = new Keys();
     Thread gameThread;
-    Thread spawnerThread;
     Thread tempoThread;
    
     int playerX = 100;
@@ -24,13 +23,15 @@ public class WindowPanel extends JPanel implements Runnable{
     int survivelTime = 0;
     
     ArrayList<Bullets> bullets = new ArrayList<>();
-    Random random = new Random();
-    int bulletSpawnTimer = 0;
     
     //enemy
     int enemyX = -100; 
     int enemyY = -100;
     ClienteRede rede;
+    
+    // Para enviar posição apenas quando mudar
+    int lastSentX = -1;
+    int lastSentY = -1;
     
     public WindowPanel() {
         this.setPreferredSize(new Dimension(400,560));
@@ -38,6 +39,12 @@ public class WindowPanel extends JPanel implements Runnable{
         this.setDoubleBuffered(true);
         this.addKeyListener(key);
         this.setFocusable(true);
+    }
+
+    // Chamado pelo ClienteRede quando o servidor envia a posição inicial
+    public void setPosicaoInicial(int x, int y) {
+        this.playerX = x;
+        this.playerY = y;
     }
 
     public void starThread(){
@@ -58,30 +65,6 @@ public class WindowPanel extends JPanel implements Runnable{
         
         rede = new ClienteRede(this);
         rede.conectar("localhost", 12345);
-        
-        spawnerThread = new Thread(() -> {
-            while (spawnerThread != null) {
-                try {
-                    // Tempo aleatório entre a criação de cada bala (300ms a 800ms)
-                    int sleepTime = random.nextInt(500) + 300; 
-                    Thread.sleep(sleepTime);
-                    
-                    int randomY = random.nextInt(560);
-                    int startX = 400;
-                    int bulletSpeed = 7;
-                    
-                    Bullets novaBala = new Bullets(startX, randomY, bulletSpeed);
-                    
-                    synchronized (bullets) {
-                        bullets.add(novaBala);
-                    }
-                    
-                } catch (InterruptedException e) {
-                    e.printStackTrace();
-                }
-            }
-        });
-        spawnerThread.start();
     }
       
     public void atualizarDadosDaRede(int inimigoX, int inimigoY, ArrayList<Bullets> balasDoServidor) {
@@ -120,8 +103,6 @@ public class WindowPanel extends JPanel implements Runnable{
     }
     
     public void update(){
-        boolean moveu = false;
-        
         if (key.pressW == true) {
            playerY -= playerSp;
         }
@@ -133,40 +114,13 @@ public class WindowPanel extends JPanel implements Runnable{
         }
         if (key.pressD == true) {
            playerX += playerSp;
-           
-           synchronized (bullets) {
-            for (int i = bullets.size() - 1; i >= 0; i--) {
-                Bullets b = bullets.get(i);
-                b.update();
-                
-                if (b.x < -b.size) {
-                    bullets.remove(i);
-                    }
-                }
-            }
-           
-           if (moveu && rede != null) {
+        }
+        
+        // Envia posição ao servidor APENAS quando a posição mudar (não bloqueia o game loop)
+        if (rede != null && (playerX != lastSentX || playerY != lastSentY)) {
+            lastSentX = playerX;
+            lastSentY = playerY;
             rede.enviarMovimento(playerX, playerY);
-            }
-        }
-        
-        
-        if (bulletSpawnTimer >= 20) {
-            int randomY = random.nextInt(560); 
-            int startX = 400; 
-            int bulletSpeed = 7;
-            
-            bullets.add(new Bullets(startX, randomY, bulletSpeed));
-            bulletSpawnTimer = 0;  
-        }
-        
-        for (int i = bullets.size() - 1; i >= 0; i--) {
-            Bullets b = bullets.get(i);
-            b.update();
-            
-            if (b.x < -b.size) {
-                bullets.remove(i);
-            }
         }
     }
     
@@ -186,6 +140,8 @@ public class WindowPanel extends JPanel implements Runnable{
                 
                 double remainTime = nextDrawTime - System.nanoTime();
                 remainTime = remainTime/1000000;
+                // Evita Thread.sleep com valor negativo (causaria exceção)
+                if (remainTime < 0) remainTime = 0;
                 Thread.sleep((long) remainTime);
                 
             } catch (InterruptedException e) {

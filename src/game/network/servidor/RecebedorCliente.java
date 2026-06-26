@@ -1,6 +1,6 @@
 package game.network.servidor;
 
-import java.io.ObjectInputStream;
+import java.io.DataInputStream;
 import java.net.Socket;
 
 public class RecebedorCliente implements Runnable {
@@ -15,10 +15,10 @@ public class RecebedorCliente implements Runnable {
     @Override
     public void run() {
         try {
-            ObjectInputStream in = new ObjectInputStream(conexao.getInputStream());
+            DataInputStream in = new DataInputStream(conexao.getInputStream());
             while (true) {
                 // Fica esperando o Cliente mandar "POS:150,200"
-                String mensagem = (String) in.readObject();
+                String mensagem = in.readUTF();
                 
                 if (mensagem.startsWith("POS:")) {
                     String[] partes = mensagem.substring(4).split(",");

@@ -3,15 +3,20 @@ package game.network.cliente;
 import game.window.WindowPanel;
 import game.character.Bullets;
 
-import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
 import java.net.InetAddress;
 import java.net.Socket;
 import java.util.ArrayList;
 
 public class ClienteRede {
-    private ObjectOutputStream out;
+    private DataOutputStream out;
     private WindowPanel painelDoJogo;
+    private int meuId = -1; // ID que o servidor vai atribuir (1 ou 2)
+    
+    // Variáveis para envio ASSÍNCRONO (não bloqueia o game loop)
+    private volatile int enviarX = 0, enviarY = 0;
+    private volatile boolean posicaoAtualizada = false;
 
     // Recebe o painel do jogo para poder atualizar os desenhos nele
     public ClienteRede(WindowPanel painelDoJogo) {
@@ -24,41 +29,80 @@ public class ClienteRede {
             Socket conexao = new Socket(endereco, porta);
             System.out.println("Conectado ao servidor de jogo!");
 
-            out = new ObjectOutputStream(conexao.getOutputStream());
-            out.flush();
+            out = new DataOutputStream(conexao.getOutputStream());
 
             // Inicia a Thread para escutar o que o servidor autoritário mandar
             new Thread(() -> escutarServidor(conexao)).start();
+            
+            // Inicia a Thread de envio assíncrono de posição
+            new Thread(() -> threadEnvio()).start();
 
         } catch (Exception e) {
             System.out.println("Erro ao conectar no servidor: " + e.getMessage());
         }
     }
 
-    // Método que o WindowPanel vai chamar quando as teclas WASD forem pressionadas
+    // Chamado pelo WindowPanel - NÃO bloqueia (apenas atualiza variáveis na memória)
     public void enviarMovimento(int x, int y) {
-        if (out != null) {
+        enviarX = x;
+        enviarY = y;
+        posicaoAtualizada = true;
+    }
+    
+    // Thread separada que envia posição ao servidor ~20 vezes por segundo
+    // Isso evita que o game loop fique travado esperando I/O de rede
+    private void threadEnvio() {
+        while (true) {
             try {
-                out.writeObject("POS:" + x + "," + y);
-                out.reset();
+                Thread.sleep(50); // 20 vezes por segundo (50ms)
+                if (posicaoAtualizada && out != null) {
+                    posicaoAtualizada = false;
+                    out.writeUTF("POS:" + enviarX + "," + enviarY);
+                }
             } catch (Exception e) {
-                e.printStackTrace();
+                System.out.println("Erro ao enviar posição: " + e.getMessage());
+                break;
             }
         }
     }
 
-    // Fica ouvindo o servidor e traduzindo para o WindowPanel
     private void escutarServidor(Socket conexao) {
         try {
-            ObjectInputStream in = new ObjectInputStream(conexao.getInputStream());
+            DataInputStream in = new DataInputStream(conexao.getInputStream());
             while (true) {
-                String mensagem = (String) in.readObject();
+                String mensagem = in.readUTF();
+
+                // Recebe o ID do jogador e a posição inicial
+                // Formato: "ID:1:100,100"
+                if (mensagem.startsWith("ID:")) {
+                    String[] partes = mensagem.substring(3).split(":");
+                    meuId = Integer.parseInt(partes[0]);
+                    
+                    // Aplica a posição inicial que o servidor definiu
+                    if (partes.length > 1) {
+                        String[] posInicial = partes[1].split(",");
+                        int startX = Integer.parseInt(posInicial[0]);
+                        int startY = Integer.parseInt(posInicial[1]);
+                        painelDoJogo.setPosicaoInicial(startX, startY);
+                    }
+                    
+                    System.out.println("Eu sou o Jogador " + meuId);
+                    continue;
+                }
 
                 if (mensagem.startsWith("STATE:")) {
                     String[] dados = mensagem.substring(6).split("\\|");
                     
                     String[] p1Coords = dados[0].split(",");
                     String[] p2Coords = dados[1].split(",");
+                    
+                    // Descobre quem é o inimigo baseado no meu ID
+                    String[] inimigoCoords;
+                    if (meuId == 1) {
+                        inimigoCoords = p2Coords; // Eu sou P1, inimigo é P2
+                    } else {
+                        inimigoCoords = p1Coords; // Eu sou P2, inimigo é P1
+                    }
                     
                     // Decodifica as balas
                     ArrayList<Bullets> balasRecebidas = new ArrayList<>();
@@ -77,8 +121,8 @@ public class ClienteRede {
 
                     // Manda tudo para o WindowPanel desenhar
                     painelDoJogo.atualizarDadosDaRede(
-                        Integer.parseInt(p2Coords[0]), 
-                        Integer.parseInt(p2Coords[1]), 
+                        Integer.parseInt(inimigoCoords[0]), 
+                        Integer.parseInt(inimigoCoords[1]), 
                         balasRecebidas
                     );
                 }
