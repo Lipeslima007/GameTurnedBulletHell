@@ -4,6 +4,7 @@ import game.character.Bullets;
 import javax.swing.*;
 import java.awt.*;
 import game.character.Keys;
+import game.network.cliente.ClienteRede;
 import java.awt.Graphics2D;
 import java.util.ArrayList;
 import java.util.Random;
@@ -25,6 +26,11 @@ public class WindowPanel extends JPanel implements Runnable{
     ArrayList<Bullets> bullets = new ArrayList<>();
     Random random = new Random();
     int bulletSpawnTimer = 0;
+    
+    //enemy
+    int enemyX = -100; 
+    int enemyY = -100;
+    ClienteRede rede;
     
     public WindowPanel() {
         this.setPreferredSize(new Dimension(400,560));
@@ -49,6 +55,9 @@ public class WindowPanel extends JPanel implements Runnable{
             }
         });
         tempoThread.start();
+        
+        rede = new ClienteRede(this);
+        rede.conectar("localhost", 12345);
         
         spawnerThread = new Thread(() -> {
             while (spawnerThread != null) {
@@ -75,7 +84,15 @@ public class WindowPanel extends JPanel implements Runnable{
         spawnerThread.start();
     }
       
-
+    public void atualizarDadosDaRede(int inimigoX, int inimigoY, ArrayList<Bullets> balasDoServidor) {
+        this.enemyX = inimigoX;
+        this.enemyY = inimigoY;
+        
+        synchronized (bullets) {
+            bullets.clear();
+            bullets.addAll(balasDoServidor); 
+        }
+    }
     
     @Override
     public void paintComponent(Graphics g){
@@ -84,21 +101,27 @@ public class WindowPanel extends JPanel implements Runnable{
         Graphics2D hg = (Graphics2D)g;
     
         hg.setColor(Color.white);
-        
         hg.fillRect(playerX, playerY, 50, 50);
+        
+        hg.setColor(Color.blue); // Cor diferente para o Inimigo/Amigo
+        hg.fillRect(enemyX, enemyY, 50, 50);
         
         hg.setColor(Color.green);
         hg.setFont(new Font("Arial", Font.BOLD, 20));
         hg.drawString("Tempo: " + survivelTime + "s", 20, 30);
         
-        for (int i = 0; i < bullets.size(); i++) {
+        synchronized (bullets) {
+            for (int i = 0; i < bullets.size(); i++) {
             bullets.get(i).draw(hg);
+            }
         }
-        
+           
         hg.dispose();
     }
     
     public void update(){
+        boolean moveu = false;
+        
         if (key.pressW == true) {
            playerY -= playerSp;
         }
@@ -120,6 +143,10 @@ public class WindowPanel extends JPanel implements Runnable{
                     bullets.remove(i);
                     }
                 }
+            }
+           
+           if (moveu && rede != null) {
+            rede.enviarMovimento(playerX, playerY);
             }
         }
         
