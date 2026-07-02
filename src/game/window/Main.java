@@ -4,8 +4,7 @@ import game.window.WindowPanel;
 import javax.swing.JFrame;
 
 /**
- *
- * @author Lipes
+ * @author Lipess
  */
 public class Main {
     public static void main(String[] args) {

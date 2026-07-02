@@ -1,13 +1,11 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package game.character;
 
-/**
- *
- * @author Lipes
- */
 public class HurtBoxsController {
     
+    public static boolean verificarColisao(HurtBoxs alvo, HurtBoxs projetil) {
+        if (alvo == null || projetil == null) {
+            return false;
+        }
+        return alvo.colidiuEm(projetil);
+    }
 }

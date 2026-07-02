@@ -1,6 +1,6 @@
 package game.network.servidor;
 
-import java.io.DataInputStream;
+import java.io.ObjectInputStream;
 import java.net.Socket;
 
 public class RecebedorCliente implements Runnable {
@@ -15,24 +15,25 @@ public class RecebedorCliente implements Runnable {
     @Override
     public void run() {
         try {
-            DataInputStream in = new DataInputStream(conexao.getInputStream());
+            ObjectInputStream in = new ObjectInputStream(conexao.getInputStream());
             while (true) {
-                // Fica esperando o Cliente mandar "POS:150,200"
-                String mensagem = in.readUTF();
+                String mensagem = (String) in.readObject();
                 
                 if (mensagem.startsWith("POS:")) {
                     String[] partes = mensagem.substring(4).split(",");
                     int x = Integer.parseInt(partes[0]);
                     int y = Integer.parseInt(partes[1]);
 
-                    // Atualiza a posição no Servidor dependendo de quem enviou
+                    // Agora atualizamos usando o método da classe Character
                     if (idJogador == 1) {
-                        GameServidor.p1X = x;
-                        GameServidor.p1Y = y;
+                        GameServidor.p1.atualizarPosicao(x, y);
                     } else if (idJogador == 2) {
-                        GameServidor.p2X = x;
-                        GameServidor.p2Y = y;
+                        GameServidor.p2.atualizarPosicao(x, y);
                     }
+
+                } else if (mensagem.equals("RESET")) {
+                    // reinicia o estado do jogo no servidor, caso tiver revanche
+                    GameServidor.resetGame();
                 }
             }
         } catch (Exception e) {
