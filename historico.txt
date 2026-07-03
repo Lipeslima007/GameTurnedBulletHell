@@ -1,37 +1,9 @@
-01/07/2026 18:26 | 2 Jogadores | VOCE PERDEU! | 3s | HP: 0/3
-01/07/2026 18:26 | 2 Jogadores | VOCE PERDEU! | 7s | HP: 0/3
-02/07/2026 16:19 | 2 Jogadores | VOCE GANHOU! | 2s | HP: 2/3
-02/07/2026 16:19 | 2 Jogadores | VOCE PERDEU! | 3s | HP: 0/3
-02/07/2026 16:19 | 2 Jogadores | VOCE PERDEU! | 3s | HP: 0/3
-02/07/2026 16:19 | 2 Jogadores | VOCE GANHOU! | 10s | HP: 2/3
-02/07/2026 16:20 | 2 Jogadores | VOCE PERDEU! | 7s | HP: 0/3
-02/07/2026 16:20 | 2 Jogadores | EMPATE! | 0s | HP: 0/3
-02/07/2026 16:20 | 2 Jogadores | EMPATE! | 0s | HP: 0/3
-02/07/2026 16:20 | 2 Jogadores | VOCE PERDEU! | 3s | HP: 0/3
-02/07/2026 16:20 | 2 Jogadores | VOCE PERDEU! | 6s | HP: 0/3
-02/07/2026 16:29 | 2 Jogadores | VOCE PERDEU! | 10s | HP: 0/3
-02/07/2026 16:31 | 2 Jogadores | VOCE GANHOU! | 21s | HP: 3/3
-02/07/2026 16:35 | 2 Jogadores | VOCE GANHOU! | 15s | HP: 1/3
-02/07/2026 16:35 | 2 Jogadores | VOCE PERDEU! | 9s | HP: 0/3
-02/07/2026 16:38 | Solo | VOCE PERDEU! | 19s | HP: 0/3
-02/07/2026 16:38 | 2 Jogadores | EMPATE! | 0s | HP: 0/3
-02/07/2026 16:38 | 2 Jogadores | VOCE PERDEU! | 10s | HP: 0/3
-02/07/2026 18:57 | 2 Jogadores | VOCE GANHOU! | 0s | HP: 3/3
-02/07/2026 18:57 | 2 Jogadores | VOCE PERDEU! | 0s | HP: 0/3
-02/07/2026 18:57 | 2 Jogadores | VOCE GANHOU! | 16s | HP: 2/3
-02/07/2026 18:57 | 2 Jogadores | VOCE PERDEU! | 9s | HP: 0/3
-02/07/2026 18:57 | 2 Jogadores | VOCE GANHOU! | 16s | HP: 1/3
-02/07/2026 18:57 | 2 Jogadores | VOCE PERDEU! | 19s | HP: 0/3
-02/07/2026 18:57 | Solo | VOCE PERDEU! | 0s | HP: 0/3
-02/07/2026 18:58 | Solo | VOCE PERDEU! | 5s | HP: 0/3
-02/07/2026 18:59 | 2 Jogadores | VOCE GANHOU! | 0s | HP: 3/3
-02/07/2026 18:59 | 2 Jogadores | VOCE PERDEU! | 5s | HP: 0/3
-02/07/2026 18:59 | 2 Jogadores | VOCE GANHOU! | 1s | HP: 3/3
-02/07/2026 18:59 | 2 Jogadores | VOCE PERDEU! | 4s | HP: 0/3
-02/07/2026 18:59 | 2 Jogadores | VOCE GANHOU! | 2s | HP: 3/3
-02/07/2026 18:59 | 2 Jogadores | VOCE PERDEU! | 17s | HP: 0/3
-02/07/2026 18:59 | 2 Jogadores | VOCE GANHOU! | 25s | HP: 3/3
-02/07/2026 19:00 | 2 Jogadores | VOCE PERDEU! | 16s | HP: 0/3
-02/07/2026 19:00 | 2 Jogadores | VOCE GANHOU! | 12s | HP: 2/3
-02/07/2026 19:00 | 2 Jogadores | VOCE GANHOU! | 7s | HP: 2/3
-02/07/2026 19:00 | 2 Jogadores | VOCE PERDEU! | 13s | HP: 0/3
+2 Jogadores | VOCE PERDEU! | 3s | HP: 0/3
+2 Jogadores | VOCE PERDEU! | 2s | HP: 0/3
+2 Jogadores | VOCE GANHOU! | 6s | HP: 3/3
+2 Jogadores | VOCE GANHOU! | 10s | HP: 2/3
+2 Jogadores | VOCE GANHOU! | 15s | HP: 1/3
+2 Jogadores | VOCE PERDEU! | 1s | HP: 0/3
+2 Jogadores | VOCE GANHOU! | 9s | HP: 3/3
+2 Jogadores | VOCE PERDEU! | 10s | HP: 0/3
+2 Jogadores | EMPATE! | 0s | HP: 0/3
